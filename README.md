@@ -1,5 +1,3 @@
-# CodeX Beverage: Price Prediction
-
 ![CodeX Beverage: Price Prediction](assets/thumbnail.png)
 
 ## 🚀 Live Demo
