@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeX Beverage: Price Prediction — Project Presentation</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .slide-enter {
+      animation: slideFade 0.22s ease-out;
+    }
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 space-y-3">
+
+    <!-- Executive Top Control Bar -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="min-w-0">
+        <span class="inline-block px-3.5 py-1.5 rounded-lg text-sm sm:text-lg font-bold tracking-tight bg-[var(--primary)] text-[var(--primary-foreground)]">
+          CodeX Beverage: Price Prediction
+        </span>
+      </div>
+
+      <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+        <select id="slideSelect" aria-label="Jump to slide"
+          class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs font-medium focus:outline-none focus:border-[var(--primary)] cursor-pointer max-w-[190px]">
+        </select>
+        <button id="btnOverview" type="button"
+          class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:border-[var(--primary)] transition cursor-pointer whitespace-nowrap">
+          All Slides
+        </button>
+        <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--content)] overflow-hidden">
+          <button id="btnPrev" type="button"
+            class="px-2.5 py-1.5 text-xs font-semibold hover:bg-[var(--card)] disabled:opacity-35 transition cursor-pointer whitespace-nowrap">
+            ← Prev
+          </button>
+          <span id="slideCounter" class="px-2.5 py-1.5 text-xs font-mono tabular-nums text-[var(--muted-foreground)] border-x border-[var(--border)] whitespace-nowrap">
+            1 / 10
+          </span>
+          <button id="btnNext" type="button"
+            class="px-2.5 py-1.5 text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-35 transition cursor-pointer whitespace-nowrap">
+            Next →
+          </button>
+        </div>
+        <button id="btnFullscreen" type="button" title="Toggle Fullscreen"
+          class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:border-[var(--primary)] transition cursor-pointer whitespace-nowrap">
+          ⛶ Present
+        </button>
+      </div>
+    </header>
+
+    <!-- Clickable 10-Segment Slide Progress Strip -->
+    <nav id="slideTabs" class="grid grid-cols-10 gap-1.5" aria-label="Slides"></nav>
+
+    <!-- Main Presentation Slide Canvas -->
+    <main id="slideStage" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm"></main>
+
+    <!-- Overview Grid (Hidden by default) -->
+    <section id="overviewGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></section>
+  </div>
+
+  <script>
+    (function ensureStandaloneTheme() {
+      const cs = getComputedStyle(document.documentElement);
+      if (cs.getPropertyValue("--primary").trim()) return;
+      const tokens = {
+        "--background": "#070708",
+        "--content": "#0b0b0d",
+        "--card": "#131317",
+        "--card-border": "#212125",
+        "--border": "#2a2a30",
+        "--foreground": "#ffffff",
+        "--muted-foreground": "#9f9f9f",
+        "--primary": "#3b82f6",
+        "--primary-foreground": "#ffffff",
+        "--link": "#60a5fa",
+        "--success": "#10b981",
+        "--warning": "#f59e0b",
+        "--chart-1": "#60a5fa",
+        "--chart-2": "#38bdf8",
+        "--chart-3": "#818cf8",
+        "--chart-4": "#64748b",
+        "--chart-5": "#a78bfa"
+      };
+      document.documentElement.style.colorScheme = "dark";
+      for (const [k, v] of Object.entries(tokens)) {
+        document.documentElement.style.setProperty(k, v);
+      }
+      document.body.style.fontFamily = 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      document.body.style.fontSize = "14px";
+    })();
+
+    const SLIDES = [
+      {
+        id: "overview",
+        pill: "1. Executive Summary",
+        tag: "Project Overview",
+        title: "CodeX Beverage: Consumer Pricing Intelligence",
+        subtitle: "",
+        render: () => `
+          <div class="space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
+                <div class="text-xs text-[var(--muted-foreground)]">Cleaned Dataset</div>
+                <div class="text-2xl font-bold mt-1 tabular-nums">29,956</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">from 30,010 raw rows</div>
+              </div>
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
+                <div class="text-xs text-[var(--muted-foreground)]">Target Classes</div>
+                <div class="text-2xl font-bold mt-1 tabular-nums">4 Tiers</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">₹ 50–100 up to ₹ 200–250</div>
+              </div>
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
+                <div class="text-xs text-[var(--muted-foreground)]">Best Model (LightGBM)</div>
+                <div class="text-2xl font-bold mt-1 tabular-nums text-[var(--success)]">92.35%</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">7,489 test records</div>
+              </div>
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
+                <div class="text-xs text-[var(--muted-foreground)]">Encoded Features</div>
+                <div class="text-2xl font-bold mt-1 tabular-nums">41</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-1">from 22 pre-encoding cols</div>
+              </div>
+            </div>
+
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 space-y-2.5">
+              <h3 class="text-sm font-semibold">Business Objective</h3>
+              <p class="text-xs leading-relaxed text-[var(--muted-foreground)]">
+                Support CodeX's beverage market launch by modeling consumer willingness-to-pay across demographic, behavioral, and brand-perception attributes—enabling stakeholders to test buyer personas in real time via a live Streamlit interface.
+              </p>
+              <div class="pt-1 flex flex-wrap gap-2">
+                <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-xs">₹ 50–100 (12.2%)</span>
+                <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-xs">₹ 100–150 (26.0%)</span>
+                <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-xs">₹ 150–200 (29.4%)</span>
+                <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-xs">₹ 200–250 (32.4%)</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "pipeline",
+        pill: "2. Architecture",
+        tag: "System Pipeline",
+        title: "Five-Phase End-to-End Lifecycle",
+        subtitle: "A modular, zero-drift workflow connecting raw survey notebooks to DagsHub MLflow tracking and a live Streamlit client app.",
+        render: () => {
+          const phases = [
+            { num: "Phase 1", name: "Data Cleaning", file: "Final.ipynb", detail: "Deduplicate (30,010 → 30,000), remove impossible ages &gt;100 (-9), impute 8,078 nulls, fix 59 typos.", color: "var(--chart-1)" },
+            { num: "Phase 2", name: "Feature Eng.", file: "Final.ipynb → Final.csv", detail: "Create age_group, cf_ab_score, zas_score, bsi; drop 35 Student (56–70) logical outliers → 29,956 rows.", color: "var(--chart-2)" },
+            { num: "Phase 3", name: "Model Training", file: "Modeling-Final.ipynb", detail: "75/25 split (random_state=42), hybrid Label + One-Hot encoding (41 cols), benchmark 6 classifiers.", color: "var(--chart-3)" },
+            { num: "Phase 4", name: "MLflow &amp; Bundle", file: "Modeling.ipynb &amp; model.joblib", detail: "Log 6 runs to DagsHub MLflow; bundle LightGBM + encoders + schema into artifacts/model.joblib.", color: "var(--chart-4)" },
+            { num: "Phase 5", name: "Streamlit App", file: "app.py + predictor.py", detail: "15-field 4-col UI, missing/change validation, cached inference, TreeSHAP &amp; Cloud deploy.", color: "var(--chart-5)" }
+          ];
+          return `
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+              ${phases.map((p, idx) => `
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 flex flex-col justify-between relative">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="text-xs font-bold uppercase tracking-wider" style="color: ${p.color};">${p.num}</span>
+                      <span class="text-xs font-mono text-[var(--muted-foreground)]">${idx + 1}/5</span>
+                    </div>
+                    <h3 class="text-sm font-bold">${p.name}</h3>
+                    <div class="text-xs font-mono text-[var(--link)] mt-1 break-all">${p.file}</div>
+                    <p class="text-xs text-[var(--muted-foreground)] mt-2 leading-relaxed">${p.detail}</p>
+                  </div>
+                  <div class="h-1 w-full rounded-full mt-3" style="background: ${p.color}; opacity: 0.75;"></div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }
+      },
+      {
+        id: "cleaning",
+        pill: "3. Data Cleaning",
+        tag: "Phase 1 • Final.ipynb",
+        title: "Data Cleaning: Noise Removal Without Losing Valid Segments",
+        subtitle: "Four targeted steps cleaned 30,010 raw survey rows down to 29,991 validated records.",
+        render: () => `
+          <div class="space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Funnel -->
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 space-y-3">
+                <h3 class="text-sm font-semibold">Record &amp; Anomaly Funnel</h3>
+                <div class="space-y-2.5 text-xs">
+                  <div>
+                    <div class="flex justify-between mb-1"><span>Raw Survey (<code class="font-mono">survey_results.csv</code>)</span><span class="font-mono font-semibold">30,010</span></div>
+                    <div class="h-2.5 rounded bg-[var(--card)] overflow-hidden"><div class="h-full bg-[var(--chart-1)]" style="width:100%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-1"><span>1. After <code class="font-mono">drop_duplicates()</code> (−10)</span><span class="font-mono font-semibold">30,000</span></div>
+                    <div class="h-2.5 rounded bg-[var(--card)] overflow-hidden"><div class="h-full bg-[var(--chart-2)]" style="width:99.96%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-1"><span>2. Age Filter <code class="font-mono">0 ≤ age ≤ 100</code> (−9)</span><span class="font-mono font-semibold">29,991</span></div>
+                    <div class="h-2.5 rounded bg-[var(--card)] overflow-hidden"><div class="h-full bg-[var(--chart-3)]" style="width:99.93%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-1"><span>After Logical Outlier Removal in Phase 2 (−35)</span><span class="font-mono font-semibold">29,956</span></div>
+                    <div class="h-2.5 rounded bg-[var(--card)] overflow-hidden"><div class="h-full bg-[var(--success)]" style="width:99.82%"></div></div>
+                  </div>
+                </div>
+                <div class="p-3 rounded border border-[var(--card-border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)]">
+                  <strong class="text-[var(--foreground)]">Smart Outlier Decision:</strong> IQR flagged 493 ages &gt; 65.50 (Q1=23, Q3=40, max=604). Filtering strictly on <code class="font-mono">age &lt; 0 | age &gt; 100</code> removed only the 9 impossible entries while preserving valid 66–70 seniors.
+                </div>
+              </div>
+
+              <!-- Missing + Typos -->
+              <div class="space-y-4">
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
+                  <h3 class="text-sm font-semibold mb-2">3. Missing Value Imputation (8,078 Filled)</h3>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                      <thead>
+                        <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                          <th class="py-1.5 pr-2">Column</th>
+                          <th class="py-1.5 pr-2">Missing</th>
+                          <th class="py-1.5">Replacement Strategy</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-[var(--card-border)]">
+                        <tr><td class="py-1.5 pr-2 font-mono">income_levels</td><td class="py-1.5 pr-2 font-mono">8,060</td><td class="py-1.5"><span class="font-semibold">'Not Reported'</span> (explicit category)</td></tr>
+                        <tr><td class="py-1.5 pr-2 font-mono">consume_frequency(weekly)</td><td class="py-1.5 pr-2 font-mono">8</td><td class="py-1.5">Mode: <span class="font-semibold">'3-4 times'</span></td></tr>
+                        <tr><td class="py-1.5 pr-2 font-mono">purchase_channel</td><td class="py-1.5 pr-2 font-mono">10</td><td class="py-1.5">Mode: <span class="font-semibold">'Online'</span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
+                  <h3 class="text-sm font-semibold mb-2">4. Spelling Standardization (59 Fixed)</h3>
+                  <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="p-2.5 rounded bg-[var(--card)] border border-[var(--border)]">
+                      <div class="font-mono text-[var(--muted-foreground)]">zone (9 fixed)</div>
+                      <div class="mt-1"><code class="font-mono">Metor</code> → <strong>Metro</strong> (4)</div>
+                      <div><code class="font-mono">urbna</code> → <strong>Urban</strong> (5)</div>
+                    </div>
+                    <div class="p-2.5 rounded bg-[var(--card)] border border-[var(--border)]">
+                      <div class="font-mono text-[var(--muted-foreground)]">current_brand (50 fixed)</div>
+                      <div class="mt-1"><code class="font-mono">Establishd</code> → <strong>Established</strong> (20)</div>
+                      <div><code class="font-mono">newcomer</code> → <strong>Newcomer</strong> (30)</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "features",
+        pill: "4. Feature Engineering",
+        tag: "Phase 2 • Final.ipynb → Final.csv",
+        title: "Domain Feature Engineering & Logical Outlier Filtering",
+        subtitle: "Created 8 derived columns capturing age cohort, consumption-awareness ratio, regional purchasing power, and brand-switching intent.",
+        render: () => `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold">1. Age Cohort (<code class="font-mono">age_group</code>)</h3>
+                  <span class="text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">5 active bins</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1.5">Binned <code class="font-mono">age</code> into <code class="font-mono">18-25</code> (10,468), <code class="font-mono">26-35</code> (9,093), <code class="font-mono">36-45</code> (5,972), <code class="font-mono">46-55</code> (2,966), <code class="font-mono">56-70</code> (1,457), <code class="font-mono">70+</code> (0) and dropped raw <code class="font-mono">age</code>.</p>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold">2. CF–AB Score (<code class="font-mono">cf_ab_score</code>)</h3>
+                  <span class="text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">Max: 0.75</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1.5"><code class="font-mono">round(freq_score / (aware_score + freq_score), 2)</code> where <code class="font-mono">frequency_score</code> &amp; <code class="font-mono">awareness_score</code> map ordinal survey levels to <code class="font-mono">1, 2, 3</code>.</p>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold">3. Zone Affluence (<code class="font-mono">zas_score</code>)</h3>
+                  <span class="text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">14 unique (0–20)</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1.5"><code class="font-mono">zone_score (1–4) × income_score (0–5)</code>. Captures joint purchasing power: Metro + &gt;35L = <code class="font-mono">20</code>; Not Reported = <code class="font-mono">0</code>.</p>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold">4. Brand Switching (<code class="font-mono">bsi</code>)</h3>
+                  <span class="text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">30.58% positive</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1.5">Binary <code class="font-mono">1</code> if <code class="font-mono">current_brand != 'Established'</code> AND reason is <code class="font-mono">'Price'</code> or <code class="font-mono">'Quality'</code> (<code class="font-mono">9,160</code> rows with <code class="font-mono">1</code>, <code class="font-mono">20,796</code> with <code class="font-mono">0</code>).</p>
+              </div>
+            </div>
+
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold">5. Logical Outlier Removal → <code class="font-mono">Final.csv</code></h3>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1">
+                  Cross-tabulating <code class="font-mono">age_group × occupation</code> uncovered <strong class="text-[var(--foreground)]">35 implausible rows</strong> (<code class="font-mono">Occupation = Student</code> with <code class="font-mono">age_group = 56-70</code>). Removing them finalized <code class="font-mono">Final.csv</code> at <strong class="text-[var(--foreground)]">29,956 rows × 24 columns</strong>.
+                </p>
+              </div>
+              <div class="shrink-0 text-right font-mono text-xs bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2">
+                <div>29,991 → 29,956</div>
+                <div class="text-[var(--warning)]">−35 outliers</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "eda",
+        pill: "5. Data Insights",
+        tag: "Insights from Final.csv",
+        title: "What Drives Consumer Price Sensitivity?",
+        subtitle: "Interactive breakdown of pricing tiers by income, affluence (ZAS), occupation, and packaging preference.",
+        render: () => `
+          <div class="space-y-4">
+            <div class="flex flex-wrap gap-2" id="edaControls">
+              <button type="button" data-view="income" class="eda-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Income Level</button>
+              <button type="button" data-view="zone" class="eda-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--content)] border border-[var(--border)] cursor-pointer">Zone</button>
+              <button type="button" data-view="occupation" class="eda-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--content)] border border-[var(--border)] cursor-pointer">Occupation</button>
+              <button type="button" data-view="packaging" class="eda-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--content)] border border-[var(--border)] cursor-pointer">Packaging</button>
+            </div>
+
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 id="edaTitle" class="text-sm font-semibold">Price Tier Share (%) by Income Level</h3>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-4)"></span>50-100</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-2)"></span>100-150</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-3)"></span>150-200</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-1)"></span>200-250</span>
+                </div>
+              </div>
+              <div id="edaBars" class="space-y-2.5"></div>
+              <p id="edaTakeaway" class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+                <strong>Key Insight:</strong> 91.8% of &gt;35L earners and 88.9% of 26L–35L earners choose ₹ 200–250, whereas Not Reported income (students) has 0.0% in ₹ 200–250.
+              </p>
+            </div>
+          </div>
+        `,
+        onMount: () => {
+          const datasets = {
+            income: {
+              title: "Price Tier Share (%) by Income Level",
+              takeaway: "<strong>Key Insight:</strong> 91.8% of &gt;35L earners and 88.9% of 26L–35L earners choose ₹ 200–250, whereas Not Reported income (students) has 0.0% in ₹ 200–250.",
+              rows: [
+                { label: "> 35L", v: [0.0, 0.2, 8.0, 91.8] },
+                { label: "26L - 35L", v: [0.0, 0.5, 10.6, 88.9] },
+                { label: "16L - 25L", v: [0.1, 9.1, 42.7, 48.1] },
+                { label: "10L - 15L", v: [2.4, 27.0, 52.6, 18.0] },
+                { label: "< 10L", v: [3.6, 39.0, 48.4, 9.0] },
+                { label: "Not Reported", v: [41.8, 49.8, 8.3, 0.0] }
+              ]
+            },
+            zone: {
+              title: "Price Tier Share (%) by Geographic Zone",
+              takeaway: "<strong>Key Insight:</strong> Metro (38.9%) and Urban (35.9%) markets dominate the ₹ 200–250 bracket, while Rural (23.0%) and Semi-Urban (22.1%) index heavily in ₹ 50–100.",
+              rows: [
+                { label: "Metro", v: [6.8, 24.8, 29.6, 38.9] },
+                { label: "Urban", v: [11.2, 24.0, 28.9, 35.9] },
+                { label: "Semi-Urban", v: [22.1, 30.6, 30.4, 16.9] },
+                { label: "Rural", v: [23.0, 31.9, 28.0, 17.1] }
+              ]
+            },
+            occupation: {
+              title: "Price Tier Share (%) by Occupation",
+              takeaway: "<strong>Key Insight:</strong> Entrepreneurs lead premium demand (60.9% in ₹ 200–250), Retired buyers cluster in mid-tiers (52.7% in ₹ 150–200), and Students split between ₹ 50–150.",
+              rows: [
+                { label: "Entrepreneur", v: [0.3, 7.8, 31.0, 60.9] },
+                { label: "Working Prof.", v: [1.7, 19.2, 37.9, 41.3] },
+                { label: "Retired", v: [1.9, 32.9, 52.7, 12.5] },
+                { label: "Student", v: [41.8, 49.8, 8.3, 0.0] }
+              ]
+            },
+            packaging: {
+              title: "Price Tier Share (%) by Packaging Preference",
+              takeaway: "<strong>Key Insight:</strong> Consumers preferring Premium packaging are more than 2.5× as likely to fall into ₹ 200–250 (47.4%) compared to Simple packaging buyers (18.5%).",
+              rows: [
+                { label: "Premium", v: [7.2, 18.8, 26.6, 47.4] },
+                { label: "Eco-Friendly", v: [10.7, 21.2, 29.4, 38.8] },
+                { label: "Simple", v: [16.7, 33.1, 31.6, 18.5] }
+              ]
+            }
+          };
+          const colors = ["var(--chart-4)", "var(--chart-2)", "var(--chart-3)", "var(--chart-1)"];
+          function renderView(key) {
+            const d = datasets[key];
+            document.getElementById("edaTitle").textContent = d.title;
+            document.getElementById("edaTakeaway").innerHTML = d.takeaway;
+            document.getElementById("edaBars").innerHTML = d.rows.map(r => `
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="font-medium">${r.label}</span>
+                  <span class="font-mono text-[var(--muted-foreground)]">${r.v.map(x => x.toFixed(1) + "%").join(" / ")}</span>
+                </div>
+                <div class="h-4 w-full rounded overflow-hidden flex bg-[var(--card)] border border-[var(--border)]">
+                  ${r.v.map((pct, i) => pct > 0 ? `<div style="width:${pct}%; background:${colors[i]}" title="${pct}%"></div>` : "").join("")}
+                </div>
+              </div>
+            `).join("");
+            document.querySelectorAll(".eda-btn").forEach(btn => {
+              const active = btn.dataset.view === key;
+              btn.className = active
+                ? "eda-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
+                : "eda-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--content)] border border-[var(--border)] cursor-pointer";
+            });
+          }
+          document.querySelectorAll(".eda-btn").forEach(btn => {
+            btn.addEventListener("click", () => renderView(btn.dataset.view));
+          });
+          renderView("income");
+        }
+      },
+      {
+        id: "modeling",
+        pill: "6. Modeling",
+        tag: "Phase 3 • Modeling-Final.ipynb",
+        title: "Model Benchmarking: 6 Classifiers & LightGBM Selection",
+        subtitle: "Evaluated on a 75%/25% split (22,467 train / 7,489 test, random_state=42) across 41 hybrid-encoded features.",
+        render: () => {
+          const models = [
+            { name: "LightGBM (Selected)", acc: 92.35, f1: "0.92", best: true },
+            { name: "XGBoost", acc: 92.27, f1: "0.92", best: false },
+            { name: "Random Forest", acc: 89.50, f1: "0.89", best: false },
+            { name: "SVM (StandardScaler + SVC)", acc: 85.62, f1: "0.85", best: false },
+            { name: "Logistic Regression (scaled)", acc: 81.21, f1: "0.80", best: false },
+            { name: "Gaussian Naive Bayes", acc: 60.24, f1: "0.57", best: false }
+          ];
+          return `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 space-y-3">
+                <h3 class="text-sm font-semibold">Test Accuracy Across 6 Models (7,489 Rows)</h3>
+                <div class="space-y-2.5">
+                  ${models.map(m => `
+                    <div class="space-y-1 text-xs">
+                      <div class="flex justify-between">
+                        <span class="${m.best ? "font-bold text-[var(--primary)]" : "font-medium"}">${m.name}</span>
+                        <span class="font-mono tabular-nums">${m.acc.toFixed(2)}% (Macro F1: ${m.f1})</span>
+                      </div>
+                      <div class="h-3 rounded bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+                        <div class="h-full" style="width:${m.acc}%; background:${m.best ? "var(--success)" : "var(--chart-2)"};"></div>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
+                <h3 class="text-sm font-semibold mb-2">LightGBM Per-Class Test Report</h3>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                        <th class="py-1.5">Tier (Encoded)</th>
+                        <th class="py-1.5">Precision</th>
+                        <th class="py-1.5">Recall</th>
+                        <th class="py-1.5">F1</th>
+                        <th class="py-1.5 text-right">Support</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--card-border)] font-mono">
+                      <tr><td class="py-1.5">100-150 (0)</td><td>0.91</td><td>0.90</td><td>0.91</td><td class="text-right">1,930</td></tr>
+                      <tr><td class="py-1.5">150-200 (1)</td><td>0.90</td><td>0.91</td><td>0.90</td><td class="text-right">2,223</td></tr>
+                      <tr><td class="py-1.5 font-bold">200-250 (2)</td><td>0.96</td><td>0.96</td><td class="text-[var(--success)] font-bold">0.96</td><td class="text-right">2,430</td></tr>
+                      <tr><td class="py-1.5">50-100 (3)</td><td>0.93</td><td>0.91</td><td>0.92</td><td class="text-right">906</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        id: "mlflow-compare",
+        pill: "7. LGB vs XGB (MLflow)",
+        tag: "Phase 3B • DagsHub MLflow Experiment 1",
+        title: "Head-to-Head Comparison: LightGBM vs XGBoost",
+        subtitle: "Run-level comparison between champion LightGBM (b9e10dd) and runner-up XGBoost (c215594) across all 19 logged MLflow metrics.",
+        render: () => {
+          const rows = [
+            { m: "accuracy", l: "0.923", x: "0.923", edge: "Tie (0.9235 vs .9227)" },
+            { m: "weighted_avg_f1_score", l: "0.924", x: "0.923", edge: "LightGBM" },
+            { m: "weighted_avg_precision", l: "0.924", x: "0.923", edge: "LightGBM" },
+            { m: "weighted_avg_recall", l: "0.923", x: "0.923", edge: "Tie" },
+            { m: "macro_avg_f1_score", l: "0.921", x: "0.921", edge: "Tie" },
+            { m: "macro_avg_precision", l: "0.923", x: "0.921", edge: "LightGBM" },
+            { m: "macro_avg_recall", l: "0.920", x: "0.921", edge: "XGBoost" },
+            { m: "class_0 (100-150) F1 / P / R", l: "0.906 / 0.911 / 0.902", x: "0.908 / 0.917 / 0.898", edge: "XGBoost F1/P" },
+            { m: "class_1 (150-200) F1 / P / R", l: "0.905 / 0.897 / 0.913", x: "0.904 / 0.894 / 0.914", edge: "LightGBM F1/P" },
+            { m: "class_2 (200-250) F1 / P / R", l: "0.956 / 0.957 / 0.955", x: "0.953 / 0.956 / 0.951", edge: "LightGBM" },
+            { m: "class_3 (50-100)  F1 / P / R", l: "0.919 / 0.927 / 0.911", x: "0.918 / 0.917 / 0.919", edge: "LightGBM F1/P" }
+          ];
+          return `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="space-y-4">
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 space-y-3">
+                  <h3 class="text-sm font-semibold">Why LightGBM Edges Out XGBoost</h3>
+                  <ul class="text-xs space-y-2 text-[var(--muted-foreground)]">
+                    <li><strong class="text-[var(--foreground)]">Higher Aggregate Quality:</strong> Leads <code class="font-mono">weighted_avg_f1_score</code> (<strong>0.924</strong> vs 0.923), <code class="font-mono">weighted_avg_precision</code> (<strong>0.924</strong> vs 0.923), and <code class="font-mono">macro_avg_precision</code> (<strong>0.923</strong> vs 0.921).</li>
+                    <li><strong class="text-[var(--foreground)]">3 of 4 Classes Won on F1:</strong> Beats XGBoost in Class 1 (<code class="font-mono">0.905</code>), Class 2 (<code class="font-mono">0.956</code>), and Class 3 (<code class="font-mono">0.919</code>); XGBoost leads Class 0 (<code class="font-mono">0.908</code> vs <code class="font-mono">0.906</code>).</li>
+                  </ul>
+                </div>
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 text-xs font-mono space-y-1">
+                  <div class="text-[var(--muted-foreground)]">DagsHub Experiment 1 Run IDs:</div>
+                  <div>LightGBM: <span class="text-[var(--success)]">b9e10dd1300745e19498567b9b6b8657</span></div>
+                  <div>XGBoost : <span class="text-[var(--primary)]">c21559488cd249b189456df1b87d253c</span></div>
+                </div>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4">
+                <h3 class="text-sm font-semibold mb-2">Logged MLflow Metric Matrix</h3>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                        <th class="py-1.5 pr-2">Metric</th>
+                        <th class="py-1.5 px-2">LightGBM</th>
+                        <th class="py-1.5 px-2">XGBoost</th>
+                        <th class="py-1.5 text-right">Edge</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--card-border)] font-mono">
+                      ${rows.map(r => `
+                        <tr>
+                          <td class="py-1.5 pr-2">${r.m}</td>
+                          <td class="py-1.5 px-2">${r.l}</td>
+                          <td class="py-1.5 px-2">${r.x}</td>
+                          <td class="py-1.5 text-right font-sans font-semibold ${r.edge.includes("LightGBM") ? "text-[var(--success)]" : (r.edge.includes("XGBoost") ? "text-[var(--primary)]" : "text-[var(--muted-foreground)]")}">${r.edge}</td>
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        id: "mlflow",
+        pill: "8. MLflow & Bundle",
+        tag: "Phase 4 • Modeling.ipynb & model.joblib",
+        title: "MLflow Experiment Tracking & Model Serialization",
+        subtitle: "Transitioned from local MLflow skops snapshots to centralized DagsHub tracking and a portable joblib artifact.",
+        render: () => `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--chart-3)]">Stage 4A • Local Store</div>
+              <h3 class="text-sm font-bold">Local <code class="font-mono">my_working/mlruns</code></h3>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                Captured 4 initial <code class="font-mono">mlflow.sklearn</code> runs (Dec 11, 2026) under MLflow <code class="font-mono">3.15.1</code> &amp; Python <code class="font-mono">3.12.10</code> serialized in <code class="font-mono">model.skops</code> format (19.8 KB, 42.0 KB, 4.13 MB, 87.6 MB).
+              </p>
+              <div class="text-xs font-mono p-2 rounded bg-[var(--card)] border border-[var(--border)]">mlruns/0/models/m-*/artifacts/MLmodel</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--chart-1)]">Stage 4B • Cloud MLflow</div>
+              <h3 class="text-sm font-bold">DagsHub Remote Tracking</h3>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                <code class="font-mono">Modeling.ipynb</code> logs all 6 models under <strong>"Beverage Price Prediction"</strong> (Dec 14, 2026): parameters, accuracy, macro/weighted &amp; per-class metrics, and flavor-specific <code class="font-mono">sklearn</code>/<code class="font-mono">xgboost</code>/<code class="font-mono">lightgbm</code> models.
+              </p>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--success)]">Stage 4C • Serving Bundle</div>
+              <h3 class="text-sm font-bold"><code class="font-mono">artifacts/model.joblib</code></h3>
+              <ul class="text-xs font-mono space-y-1 text-[var(--foreground)]">
+                <li>"model": LGBMClassifier (92.35%)</li>
+                <li>"feature_encoders": 5 LabelEncoders</li>
+                <li>"feature_columns": 41-col list</li>
+                <li>"target_encoder": 4-class LabelEncoder</li>
+                <li>"label_encoded_columns" &amp; "raw_input_columns"</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "streamlit-ui",
+        pill: "9. Streamlit App",
+        tag: "Phase 5 • my_working/app.py",
+        title: "Streamlit Client-Demo UI, State Guards & 15-Field Schema",
+        subtitle: "Interactive 4-column form designed for unbiased persona testing, validation, and cached inference.",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 space-y-3">
+              <h3 class="text-sm font-bold">Application Highlights (<code class="font-mono">app.py</code>)</h3>
+              <ul class="text-xs space-y-2 text-[var(--muted-foreground)]">
+                <li><strong class="text-[var(--foreground)]">Clean 4-Column Grid:</strong> Captures all 15 demographic, behavioral &amp; preference inputs.</li>
+                <li><strong class="text-[var(--foreground)]">Unbiased Initial State:</strong> Every field starts blank (<code class="font-mono">value=None</code> / <code class="font-mono">index=None</code>).</li>
+                <li><strong class="text-[var(--foreground)]">Validation &amp; Change Detection:</strong> Alerts exact missing fields and clears stale predictions on input changes.</li>
+                <li><strong class="text-[var(--foreground)]">Caching &amp; Guardrail:</strong> <code class="font-mono">@st.cache_resource</code> caches <code class="font-mono">model.joblib</code>; warns on <code class="font-mono">Student</code> aged <code class="font-mono">56–70</code>.</li>
+              </ul>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 space-y-2">
+              <h3 class="text-sm font-bold">15 Input Fields</h3>
+              <div class="grid grid-cols-2 gap-2 text-xs text-[var(--muted-foreground)]">
+                <div>• Age (18–70) &amp; Gender (M/F)</div>
+                <div>• Zone (4 tiers) &amp; Occupation (4)</div>
+                <div>• Income Level (6 brackets)</div>
+                <div>• Consume Frequency (3)</div>
+                <div>• Current Brand (2) &amp; Size (3)</div>
+                <div>• Brand Awareness (3) &amp; Reason (4)</div>
+                <div>• Flavor (2) &amp; Channel (2)</div>
+                <div>• Packaging (3), Health (3), Situation (3)</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "business-growth",
+        pill: "10. Business Growth",
+        tag: "Business Growth Strategy • Recommendations",
+        title: "How to Improve CodeX Business Performance & Revenue",
+        subtitle: "Three data-backed commercial levers derived from 29,956 consumer profiles and LightGBM pricing drivers.",
+        render: () => `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold">1. Expand Premium Margins</h3>
+                <span class="text-xs px-2 py-0.5 rounded bg-[var(--success)] text-[var(--primary-foreground)] font-semibold">₹ 200–250 • 32.4%</span>
+              </div>
+              <ul class="text-xs space-y-2 text-[var(--muted-foreground)]">
+                <li><strong class="text-[var(--foreground)]">Target High-ZAS Markets:</strong> Prioritize Metro (38.9%) &amp; Urban (35.9%) zones, Entrepreneurs (60.9%), and &gt;26L earners (88.9–91.8% in ₹ 200–250).</li>
+                <li><strong class="text-[var(--foreground)]">Upgrade Packaging Mix:</strong> Lead with <em>Premium</em> (47.4%) and <em>Eco-Friendly</em> (38.8%) designs to defend high-margin positioning.</li>
+                <li><strong class="text-[var(--foreground)]">Protect Brand Equity:</strong> Reach high-awareness buyers (mean awareness score 2.16) via retail &amp; social occasion placement.</li>
+              </ul>
+            </div>
+
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold">2. Convert Brand Switchers</h3>
+                <span class="text-xs px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">₹ 100–200 • 55.4%</span>
+              </div>
+              <ul class="text-xs space-y-2 text-[var(--muted-foreground)]">
+                <li><strong class="text-[var(--foreground)]">Capture <code class="font-mono">bsi=1</code> Switchers:</strong> 30.58% (9,160) are active switchers motivated by Price/Quality, with 60.7% in ₹ 100–200.</li>
+                <li><strong class="text-[var(--foreground)]">Lead with Health &amp; Quality:</strong> <code class="font-mono">health_concerns</code> (#2 model driver, 1,508 splits) differentiates CodeX vs established incumbents.</li>
+                <li><strong class="text-[var(--foreground)]">Channel Alignment:</strong> Focus on Working Professionals (37.9% in ₹ 150–200) and Retired buyers (52.7% in ₹ 150–200).</li>
+              </ul>
+            </div>
+
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold">3. Drive Entry Volume</h3>
+                <span class="text-xs px-2 py-0.5 rounded bg-[var(--warning)] text-[var(--primary-foreground)] font-semibold">₹ 50–150 • Entry</span>
+              </div>
+              <ul class="text-xs space-y-2 text-[var(--muted-foreground)]">
+                <li><strong class="text-[var(--foreground)]">Tiered Pack Sizing:</strong> Students (91.6% in ₹ 50–150) &amp; Rural/Semi-Urban buyers (22–23% in ₹ 50–100) respond to <em>Simple</em> packaging &amp; 250 ml SKUs.</li>
+                <li><strong class="text-[var(--foreground)]">Boost Weekly Frequency:</strong> <code class="font-mono">consume_frequency</code> (#1 driver, 1,623 splits) grows LTV via multi-pack habits.</li>
+                <li><strong class="text-[var(--foreground)]">Campus &amp; Regional Rollout:</strong> Build trial velocity in Tier-2/3 markets before upselling.</li>
+              </ul>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let current = 0;
+    let overviewMode = false;
+
+    const slideStage = document.getElementById("slideStage");
+    const slideTabs = document.getElementById("slideTabs");
+    const slideSelect = document.getElementById("slideSelect");
+    const slideCounter = document.getElementById("slideCounter");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const btnOverview = document.getElementById("btnOverview");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+    const overviewGrid = document.getElementById("overviewGrid");
+
+    slideSelect.innerHTML = SLIDES.map((s, idx) => `<option value="${idx}">${s.pill}</option>`).join("");
+    slideSelect.addEventListener("change", () => {
+      overviewMode = false;
+      current = Number(slideSelect.value);
+      render();
+    });
+
+    if (!document.documentElement.requestFullscreen) {
+      btnFullscreen.classList.add("hidden");
+    } else {
+      btnFullscreen.addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+    }
+
+    function renderTabs() {
+      slideSelect.value = String(current);
+      slideTabs.innerHTML = SLIDES.map((s, idx) => {
+        const active = !overviewMode && idx === current;
+        const past = !overviewMode && idx < current;
+        const bgClass = active
+          ? "bg-[var(--primary)]"
+          : (past ? "bg-[var(--chart-1)] opacity-60" : "bg-[var(--card)] border border-[var(--border)]");
+        return `<button type="button" data-idx="${idx}" title="${s.pill}"
+          class="h-2 rounded-full transition-all cursor-pointer hover:opacity-100 ${bgClass}"></button>`;
+      }).join("");
+      slideTabs.querySelectorAll("button").forEach(b => {
+        b.addEventListener("click", () => {
+          overviewMode = false;
+          current = Number(b.dataset.idx);
+          render();
+        });
+      });
+    }
+
+    function renderOverview() {
+      overviewGrid.innerHTML = SLIDES.map((s, idx) => `
+        <button type="button" data-idx="${idx}"
+          class="text-left bg-[var(--card)] border ${idx === current ? "border-[var(--primary)]" : "border-[var(--border)]"} rounded-xl p-4 hover:border-[var(--primary)] transition cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-mono text-[var(--primary)]">${s.tag}</span>
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">${String(idx + 1).padStart(2, "0")}</span>
+            </div>
+            <div class="text-sm font-bold mt-1.5">${s.title}</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1.5 line-clamp-2">${s.subtitle}</div>
+          </div>
+        </button>
+      `).join("");
+      overviewGrid.querySelectorAll("button").forEach(b => {
+        b.addEventListener("click", () => {
+          current = Number(b.dataset.idx);
+          overviewMode = false;
+          render();
+        });
+      });
+    }
+
+    function render() {
+      renderTabs();
+      slideCounter.textContent = `${current + 1} / ${SLIDES.length}`;
+      btnPrev.disabled = overviewMode || current === 0;
+      btnNext.disabled = overviewMode || current === SLIDES.length - 1;
+      btnOverview.textContent = overviewMode ? "Back to Slide" : "All Slides";
+
+      if (overviewMode) {
+        slideStage.classList.add("hidden");
+        overviewGrid.classList.remove("hidden");
+        renderOverview();
+        return;
+      }
+
+      overviewGrid.classList.add("hidden");
+      slideStage.classList.remove("hidden");
+
+      const s = SLIDES[current];
+      slideStage.innerHTML = `
+        <div class="h-1 w-full bg-[var(--primary)]"></div>
+        <div class="slide-enter p-5 sm:p-8 space-y-6 min-h-[470px] flex flex-col justify-between">
+          <div class="space-y-5">
+            <div class="flex items-start justify-between gap-4 border-b border-[var(--card-border)] pb-4">
+              <div class="min-w-0">
+                <div class="text-xs font-bold uppercase tracking-widest text-[var(--primary)]">${s.tag}</div>
+                <h2 class="text-xl sm:text-2xl font-bold mt-1 tracking-tight">${s.title}</h2>
+                ${s.subtitle ? `<p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1.5">${s.subtitle}</p>` : ""}
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-md bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+                ${String(current + 1).padStart(2, "0")} / ${SLIDES.length}
+              </span>
+            </div>
+            <div>${s.render()}</div>
+          </div>
+        </div>
+      `;
+      if (typeof s.onMount === "function") s.onMount();
+    }
+
+    btnPrev.addEventListener("click", () => {
+      if (current > 0) { current--; render(); }
+    });
+    btnNext.addEventListener("click", () => {
+      if (current < SLIDES.length - 1) { current++; render(); }
+    });
+    btnOverview.addEventListener("click", () => {
+      overviewMode = !overviewMode;
+      render();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (overviewMode) return;
+      if (e.key === "ArrowRight" && current < SLIDES.length - 1) { current++; render(); }
+      if (e.key === "ArrowLeft" && current > 0) { current--; render(); }
+    });
+
+    render();
+  </script>
+</body>
+</html>
