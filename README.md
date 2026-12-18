@@ -58,7 +58,7 @@ Six supervised classification algorithms were trained and evaluated on a `75% / 
 | Logistic Regression | 81.21% | Evaluated |
 | Gaussian Naive Bayes | 60.24% | Evaluated |
 
-### Selected LightGBM Per-Class Test Performance (`7,489` records)
+### Selected LightGBM Per-Class Test Performance
 
 | Price Range (`₹`) | Encoded Label | Precision | Recall | F1-Score | Support |
 | :--- | :---: | :---: | :---: | :---: | :---: |
