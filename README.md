@@ -4,7 +4,7 @@
 
 ## 🚀 Live Demo
 
-Try the application live: https://genaibusinessproject2e-commercechatbotgit-oejrdbeuqclxuixwqrkt.streamlit.app/
+Try the application live: https://virtual-internship-1-project-3-codex-project-cebjqyatucxtkjowd.streamlit.app/
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.38%2B-FF4B4B?logo=streamlit&logoColor=white)
@@ -124,7 +124,7 @@ Every user submission passes through [`predictor.py`](predictor.py) to replicate
 ├── README.md               # Project documentation
 ├── .gitignore              # Excludes caches, checkpoints, MLflow runs, and IDE configs
 ├── assets/
-│   └── thumbnail.jpg       # Repository banner thumbnail
+│   └── thumbnail.png       # Repository banner thumbnail
 └── artifacts/
     └── model.joblib        # Serialized LightGBM model, encoders, and feature column list
 ```
