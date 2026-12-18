@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CodeX Beverage: Price Prediction
 
 ![CodeX Beverage: Price Prediction](assets/thumbnail.png)
@@ -176,3 +177,6 @@ Open the local URL displayed in your terminal (by default `http://localhost:8501
 2. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) and click **New app**.
 3. Select your repository, branch, and set **Main file path** to `app.py`.
 4. Click **Deploy**.
+=======
+# Virtual-Internship-1-Project-3-CodeX-Project
+>>>>>>> f517a5a2bc6606846b57339f844c2f0ca96ec4ff
