@@ -4,6 +4,10 @@
 
 Try the application live: https://virtual-internship-1-project-3-codex-project-cebjqyatucxtkjowd.streamlit.app/
 
+## 🌐 Live Presentation
+
+[➤ Click here to view the live presentation](https://uttamvardam.github.io/Virtual-Internship-1-Project-3-CodeX-Project/)
+
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.38%2B-FF4B4B?logo=streamlit&logoColor=white)
 ![LightGBM](https://img.shields.io/badge/Model-LightGBM%20(92.35%25)-2563EB)
