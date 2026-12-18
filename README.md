@@ -2,7 +2,7 @@
 
 ## 🚀 Live Demo
 
-Try the application live: https://virtual-internship-1-project-3-codex-project-cebjqyatucxtkjowd.streamlit.app/
+[Try the application live](https://virtual-internship-1-project-3-codex-project-cebjqyatucxtkjowd.streamlit.app/)
 
 ## 🌐 Live Presentation
 
